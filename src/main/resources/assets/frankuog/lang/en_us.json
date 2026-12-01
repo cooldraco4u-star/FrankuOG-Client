@@ -1,0 +1,17 @@
+{
+  "key.frankuog.gui": "Open FrankuOG Client GUI",
+  "key.frankuog.zoom": "Zoom (hold)",
+  "key.category.frankuog.main": "FrankuOG Client",
+  "key.frankuog.toggle.watermark": "Toggle Watermark",
+  "key.frankuog.toggle.module_list": "Toggle Module List",
+  "key.frankuog.toggle.toggle_sprint": "Toggle Toggle Sprint",
+  "key.frankuog.toggle.zoom": "Toggle Zoom",
+  "key.frankuog.toggle.fullbright": "Toggle Fullbright",
+  "key.frankuog.toggle.freecam": "Toggle Freecam",
+  "key.frankuog.toggle.info_hud": "Toggle Info HUD",
+  "key.frankuog.toggle.keystrokes": "Toggle Keystrokes",
+  "key.frankuog.toggle.cps_counter": "Toggle CPS Counter",
+  "key.frankuog.toggle.armor_hud": "Toggle Armor HUD",
+  "key.frankuog.toggle.potion_hud": "Toggle Potion HUD",
+  "key.frankuog.toggle.no_hurt_cam": "Toggle No Hurt Cam"
+}
