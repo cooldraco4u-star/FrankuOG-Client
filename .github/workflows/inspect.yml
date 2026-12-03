@@ -1,0 +1,50 @@
+name: Inspect Minecraft API
+on:
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+      - name: Prepare mapped Minecraft
+        continue-on-error: true
+        run: gradle compileJava 2>&1 | tee build.log
+      - name: Dump API
+        run: |
+          JAR=""
+          for j in $(find ~/.gradle -name '*.jar' 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/world/ClientWorld.class'; then JAR="$j"; break; fi
+          done
+          echo "Using: $JAR" > api-dump.txt
+          unzip -l "$JAR" | grep -i -E 'Clock|Timeline|PostEffect|Blur|ItemEntityRenderer|FogRenderer|FogData|HeldItemRenderer' > classes.txt || true
+          for c in \
+            net.minecraft.client.world.ClientWorld net.minecraft.world.World \
+            net.minecraft.client.option.GameOptions net.minecraft.client.option.SimpleOption \
+            net.minecraft.client.Mouse net.minecraft.client.MinecraftClient \
+            net.minecraft.client.render.GameRenderer net.minecraft.client.render.Camera \
+            net.minecraft.client.render.entity.ItemEntityRenderer \
+            net.minecraft.client.render.entity.state.ItemEntityRenderState \
+            net.minecraft.client.render.item.HeldItemRenderer \
+            net.minecraft.client.render.WorldRenderer net.minecraft.client.gui.DrawContext \
+            net.minecraft.client.render.RenderTickCounter net.minecraft.client.gl.Framebuffer \
+            net.minecraft.client.gl.PostEffectProcessor net.minecraft.entity.ItemEntity \
+            net.minecraft.client.network.ClientPlayerEntity net.minecraft.client.input.Input; do
+            echo "=================== $c" >> api-dump.txt
+            javap -p -cp "$JAR" "$c" >> api-dump.txt 2>&1 || true
+          done
+          wc -l api-dump.txt classes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-dump
+          path: |
+            api-dump.txt
+            classes.txt
+            build.log
