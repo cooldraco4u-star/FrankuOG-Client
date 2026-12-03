@@ -39,6 +39,7 @@ public final class Config {
                     JsonObject so = o.getAsJsonObject("settings");
                     for (Setting s : m.getSettings()) s.read(so);
                 }
+                if (o.has("extra") && o.get("extra").isJsonObject()) m.readExtra(o.getAsJsonObject("extra"));
             }
         } catch (Exception e) {
             FrankuOGClient.LOGGER.warn("Could not load config", e);
@@ -59,6 +60,9 @@ public final class Config {
                 JsonObject so = new JsonObject();
                 for (Setting s : m.getSettings()) s.write(so);
                 o.add("settings", so);
+                JsonObject extra = new JsonObject();
+                m.writeExtra(extra);
+                o.add("extra", extra);
                 mods.add(m.getName(), o);
             }
             root.add("modules", mods);

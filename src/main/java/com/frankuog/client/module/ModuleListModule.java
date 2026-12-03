@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import com.frankuog.client.FrankuOGClient;
 import net.minecraft.client.MinecraftClient;
 import java.util.ArrayList;
@@ -24,4 +26,6 @@ public class ModuleListModule extends TextHudModule {
         out.sort((a, b) -> mc.textRenderer.getWidth(b) - mc.textRenderer.getWidth(a));
         return out;
     }
+
+    @Override public Item icon() { return Items.WRITABLE_BOOK; }
 }

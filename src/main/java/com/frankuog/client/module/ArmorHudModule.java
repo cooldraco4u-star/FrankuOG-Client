@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import com.frankuog.client.setting.BooleanSetting;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -32,4 +34,6 @@ public class ArmorHudModule extends Module {
             cy += 18;
         }
     }
+
+    @Override public Item icon() { return Items.IRON_CHESTPLATE; }
 }

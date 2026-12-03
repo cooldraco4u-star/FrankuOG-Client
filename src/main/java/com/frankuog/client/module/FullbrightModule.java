@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -21,4 +23,7 @@ public class FullbrightModule extends Module {
     public void onDisable(MinecraftClient mc) {
         if (mc.player != null) mc.player.removeStatusEffect(StatusEffects.NIGHT_VISION);
     }
+
+    @Override public Item icon() { return Items.GLOWSTONE; }
+    @Override public Category category() { return Category.VISUAL; }
 }

@@ -4,8 +4,12 @@ import com.frankuog.client.FrankuOGClient;
 import com.frankuog.client.setting.Setting;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
+import com.google.gson.JsonObject;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
@@ -48,7 +52,21 @@ public abstract class Module {
         if (enabled) onEnable(mc); else onDisable(mc);
     }
 
+    // ---- menu info ----
+    public Category category() { return hasHud() ? Category.HUD : Category.VISUAL; }
+    public Item icon() { return Items.PAPER; }
+
+    // ---- optional editor screen + extra saved data ----
+    public boolean hasEditor() { return false; }
+    public void openEditor(MinecraftClient mc, Screen parent) {}
+    public void writeExtra(JsonObject o) {}
+    public void readExtra(JsonObject o) {}
+
     // ---- lifecycle hooks ----
+    /** Free-form drawing on top of the screen (not draggable). */
+    public void onOverlay(DrawContext ctx, MinecraftClient mc, float tickProgress) {}
+    /** Mouse wheel. Return true to stop the game from also using the scroll (e.g. hotbar). */
+    public boolean onScroll(MinecraftClient mc, double dy) { return false; }
     public void onEnable(MinecraftClient mc) {}
     public void onDisable(MinecraftClient mc) {}
     public void onPreTick(MinecraftClient mc) {}

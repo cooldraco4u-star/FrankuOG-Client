@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.client.MinecraftClient;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -13,7 +15,7 @@ public class CpsModule extends TextHudModule {
 
     public CpsModule() { super("CPS Counter", "Shows left/right clicks per second."); }
 
-    @Override public int defaultY(int sw, int sh) { return 74; }
+    @Override public int defaultY(int sw, int sh) { return 146; }
 
     @Override
     public void onTick(MinecraftClient mc) {
@@ -37,4 +39,6 @@ public class CpsModule extends TextHudModule {
     private void prune(Deque<Long> q, long now) {
         while (!q.isEmpty() && now - q.peekFirst() > 1000) q.pollFirst();
     }
+
+    @Override public Item icon() { return Items.IRON_SWORD; }
 }

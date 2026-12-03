@@ -3,6 +3,8 @@ package com.frankuog.client;
 import com.frankuog.client.gui.ClickGuiScreen;
 import com.frankuog.client.gui.HudEditorScreen;
 import com.frankuog.client.module.FreecamModule;
+import com.frankuog.client.module.HideHudModules;
+import com.frankuog.client.module.ScreenModules;
 import com.frankuog.client.module.Module;
 import com.frankuog.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
@@ -39,6 +41,7 @@ public class FrankuOGClient implements ClientModInitializer {
                 "key.frankuog.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));
 
         ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+            ScrollHook.install(mc);
             if (mc.player == null) return;
             for (Module m : MODULES.all()) if (m.isEnabled()) m.onPreTick(mc);
         });
@@ -62,6 +65,45 @@ public class FrankuOGClient implements ClientModInitializer {
                 MODULES.get(FreecamModule.class).reset());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Config.save(MODULES));
 
+        HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, parent -> (ctx, tc) -> {
+            if (!MODULES.get(HideHudModules.BossBar.class).isEnabled()) parent.render(ctx, tc);
+        });
+        HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, parent -> (ctx, tc) -> {
+            if (MODULES.get(HideHudModules.Scoreboard.class).isEnabled()) return;
+            ScreenModules.ScoreboardTweak t = MODULES.get(ScreenModules.ScoreboardTweak.class);
+            if (!t.isEnabled()) { parent.render(ctx, tc); return; }
+            float sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(0f, t.offset());
+            ctx.getMatrices().translate(sw, sh / 2f);
+            ctx.getMatrices().scale(t.scaleValue(), t.scaleValue());
+            ctx.getMatrices().translate(-sw, -sh / 2f);
+            parent.render(ctx, tc);
+            ctx.getMatrices().popMatrix();
+        });
+        HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, parent -> (ctx, tc) -> {
+            ScreenModules.GuiScale g = MODULES.get(ScreenModules.GuiScale.class);
+            if (!g.isEnabled()) { parent.render(ctx, tc); return; }
+            float sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(sw / 2f, sh);
+            ctx.getMatrices().scale(g.hotbarScale(), g.hotbarScale());
+            ctx.getMatrices().translate(-sw / 2f, -sh);
+            parent.render(ctx, tc);
+            ctx.getMatrices().popMatrix();
+        });
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, parent -> (ctx, tc) -> {
+            ScreenModules.GuiScale g = MODULES.get(ScreenModules.GuiScale.class);
+            if (!g.isEnabled()) { parent.render(ctx, tc); return; }
+            float sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(sw / 2f, sh / 2f);
+            ctx.getMatrices().scale(g.crosshairScale(), g.crosshairScale());
+            ctx.getMatrices().translate(-sw / 2f, -sh / 2f);
+            parent.render(ctx, tc);
+            ctx.getMatrices().popMatrix();
+        });
+
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
                 Identifier.of(ID, "hud"), FrankuOGClient::renderHud);
     }
@@ -73,6 +115,9 @@ public class FrankuOGClient implements ClientModInitializer {
         for (Module m : MODULES.all()) if (m.isEnabled()) m.onFrame(mc);
 
         if (mc.options.hudHidden || mc.currentScreen instanceof HudEditorScreen) return;
+
+        float tickProgress = tickCounter.getTickProgress(false);
+        for (Module m : MODULES.all()) if (m.isEnabled()) m.onOverlay(ctx, mc, tickProgress);
 
         int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
         for (Module m : MODULES.all()) {

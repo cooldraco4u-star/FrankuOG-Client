@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import com.frankuog.client.gui.HudEditorScreen;
 import com.frankuog.client.setting.BooleanSetting;
 import net.minecraft.client.MinecraftClient;
@@ -85,4 +87,6 @@ public class PotionHudModule extends Module {
             cy += 20;
         }
     }
+
+    @Override public Item icon() { return Items.POTION; }
 }

@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import com.frankuog.client.setting.BooleanSetting;
 import com.frankuog.client.setting.ColorSetting;
 import net.minecraft.client.MinecraftClient;
@@ -39,4 +41,6 @@ public class KeystrokesModule extends Module {
         int tw = mc.textRenderer.getWidth(label);
         ctx.drawTextWithShadow(mc.textRenderer, label, x + (SIZE - tw) / 2, y + 5, 0xFFFFFFFF);
     }
+
+    @Override public Item icon() { return Items.STONE_BUTTON; }
 }

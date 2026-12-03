@@ -7,6 +7,8 @@
   "authors": ["FrankuOG"],
   "icon": "assets/frankuog/icon.png",
   "environment": "client",
+  "mixins": ["frankuog.mixins.json"],
+  "jars": [{ "file": "META-INF/jars/freecam-fabric-1_5_1_mc1_21_11.jar" }],
   "entrypoints": { "client": ["com.frankuog.client.FrankuOGClient"] },
   "depends": {
     "fabricloader": ">=0.18.0",

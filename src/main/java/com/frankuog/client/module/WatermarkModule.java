@@ -1,5 +1,7 @@
 package com.frankuog.client.module;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import com.frankuog.client.FrankuOGClient;
 import com.frankuog.client.setting.BooleanSetting;
 import com.frankuog.client.setting.ColorSetting;
@@ -36,4 +38,6 @@ public class WatermarkModule extends Module {
         }
         ctx.drawTextWithShadow(mc.textRenderer, FrankuOGClient.NAME, tx, y + 4, color.get());
     }
+
+    @Override public Item icon() { return Items.NAME_TAG; }
 }
