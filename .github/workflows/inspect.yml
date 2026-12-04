@@ -18,26 +18,42 @@ jobs:
         run: gradle compileJava 2>&1 | tee build.log
       - name: Dump API
         run: |
+          CP=$(find ~/.gradle -name '*.jar' 2>/dev/null | tr '\n' ':')
           JAR=""
           for j in $(find ~/.gradle -name '*.jar' 2>/dev/null); do
             if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/world/ClientWorld.class'; then JAR="$j"; break; fi
           done
           echo "Using: $JAR" > api-dump.txt
-          unzip -l "$JAR" | grep -i -E 'Clock|Timeline|PostEffect|Blur|ItemEntityRenderer|FogRenderer|FogData|HeldItemRenderer' > classes.txt || true
+          unzip -l "$JAR" | grep -i -E 'Skin|Cape|Avatar|PlayerEntityRender|InventoryScreen|GameMenu|NativeImage|TextureManager|ParticleManager|HandledScreen' > classes.txt || true
           for c in \
-            net.minecraft.client.world.ClientWorld net.minecraft.world.World \
-            net.minecraft.client.option.GameOptions net.minecraft.client.option.SimpleOption \
-            net.minecraft.client.Mouse net.minecraft.client.MinecraftClient \
-            net.minecraft.client.render.GameRenderer net.minecraft.client.render.Camera \
-            net.minecraft.client.render.entity.ItemEntityRenderer \
-            net.minecraft.client.render.entity.state.ItemEntityRenderState \
-            net.minecraft.client.render.item.HeldItemRenderer \
-            net.minecraft.client.render.WorldRenderer net.minecraft.client.gui.DrawContext \
-            net.minecraft.client.render.RenderTickCounter net.minecraft.client.gl.Framebuffer \
-            net.minecraft.client.gl.PostEffectProcessor net.minecraft.entity.ItemEntity \
-            net.minecraft.client.network.ClientPlayerEntity net.minecraft.client.input.Input; do
+            net.minecraft.client.gui.screen.GameMenuScreen \
+            net.minecraft.client.gui.screen.ingame.InventoryScreen \
+            net.minecraft.client.gui.screen.Screen \
+            net.minecraft.client.gui.widget.ClickableWidget \
+            net.minecraft.client.gui.widget.ButtonWidget \
+            net.minecraft.client.network.PlayerListEntry \
+            net.minecraft.client.network.AbstractClientPlayerEntity \
+            net.minecraft.entity.player.SkinTextures \
+            net.minecraft.entity.player.PlayerSkinType \
+            net.minecraft.client.render.entity.PlayerEntityRenderer \
+            net.minecraft.client.render.entity.state.PlayerEntityRenderState \
+            net.minecraft.client.render.entity.feature.CapeFeatureRenderer \
+            net.minecraft.client.texture.NativeImage \
+            net.minecraft.client.texture.NativeImageBackedTexture \
+            net.minecraft.client.texture.TextureManager \
+            net.minecraft.client.texture.AbstractTexture \
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents \
+            net.minecraft.client.gui.screen.ingame.HandledScreen \
+            net.minecraft.screen.ScreenHandler \
+            net.minecraft.screen.slot.Slot \
+            net.minecraft.client.particle.ParticleManager \
+            net.minecraft.client.particle.Particle \
+            net.minecraft.particle.ParticleTypes \
+            net.minecraft.particle.ParticleEffect \
+            net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents \
+            net.fabricmc.fabric.api.client.screen.v1.Screens; do
             echo "=================== $c" >> api-dump.txt
-            javap -p -cp "$JAR" "$c" >> api-dump.txt 2>&1 || true
+            javap -p -cp "$CP" "$c" >> api-dump.txt 2>&1 || true
           done
           wc -l api-dump.txt classes.txt
       - uses: actions/upload-artifact@v4
