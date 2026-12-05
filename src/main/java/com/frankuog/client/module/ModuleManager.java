@@ -35,7 +35,6 @@ public class ModuleManager {
         modules.add(new ScreenModules.Ambience());
         modules.add(new ScreenModules.Fog());
         modules.add(new ScreenModules.GuiScale());
-        modules.add(new ScreenModules.ScoreboardTweak());
         modules.add(new ShulkerTooltipModule());
         modules.add(new CommandShortcutsModule());
         modules.add(new InventoryLayoutModule());
@@ -43,6 +42,15 @@ public class ModuleManager {
         modules.add(new WorldFeelModules.SmoothCamera());
         modules.add(new WorldFeelModules.PostProcessing());
         modules.add(new WorldFeelModules.DroppedItemPhysics());
+        modules.add(new HitboxesModule());
+        modules.add(new CrosshairModule());
+        modules.add(new ScreenshotsModule());
+        modules.add(new ResourcePacksModule());
+        modules.add(new MenuModule());
+        modules.add(new HealthIndicatorModule());
+        modules.add(new ElytraIndicatorModule());
+        modules.add(new ItemScrollerModule());
+        modules.add(new ParticlesModule());
         modules.add(new InfoModules.Fps());
         modules.add(new InfoModules.Coordinates());
         modules.add(new InfoModules.Direction());

@@ -1,8 +1,11 @@
 package com.frankuog.client;
 
 import com.frankuog.client.gui.ClickGuiScreen;
+import com.frankuog.client.gui.FrankuMenu;
 import com.frankuog.client.gui.HudEditorScreen;
+import com.frankuog.client.module.CrosshairModule;
 import com.frankuog.client.module.FreecamModule;
+import com.frankuog.client.module.ItemScrollerModule;
 import com.frankuog.client.module.HideHudModules;
 import com.frankuog.client.module.ScreenModules;
 import com.frankuog.client.module.Module;
@@ -36,6 +39,8 @@ public class FrankuOGClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load(MODULES);
+        FrankuMenu.register();
+        ItemScrollerModule.register(MODULES);
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.frankuog.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));
@@ -69,17 +74,7 @@ public class FrankuOGClient implements ClientModInitializer {
             if (!MODULES.get(HideHudModules.BossBar.class).isEnabled()) parent.render(ctx, tc);
         });
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, parent -> (ctx, tc) -> {
-            if (MODULES.get(HideHudModules.Scoreboard.class).isEnabled()) return;
-            ScreenModules.ScoreboardTweak t = MODULES.get(ScreenModules.ScoreboardTweak.class);
-            if (!t.isEnabled()) { parent.render(ctx, tc); return; }
-            float sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
-            ctx.getMatrices().pushMatrix();
-            ctx.getMatrices().translate(0f, t.offset());
-            ctx.getMatrices().translate(sw, sh / 2f);
-            ctx.getMatrices().scale(t.scaleValue(), t.scaleValue());
-            ctx.getMatrices().translate(-sw, -sh / 2f);
-            parent.render(ctx, tc);
-            ctx.getMatrices().popMatrix();
+            if (!MODULES.get(HideHudModules.Scoreboard.class).isEnabled()) parent.render(ctx, tc);
         });
         HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, parent -> (ctx, tc) -> {
             ScreenModules.GuiScale g = MODULES.get(ScreenModules.GuiScale.class);
@@ -93,6 +88,7 @@ public class FrankuOGClient implements ClientModInitializer {
             ctx.getMatrices().popMatrix();
         });
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, parent -> (ctx, tc) -> {
+            if (MODULES.get(CrosshairModule.class).isEnabled()) return;
             ScreenModules.GuiScale g = MODULES.get(ScreenModules.GuiScale.class);
             if (!g.isEnabled()) { parent.render(ctx, tc); return; }
             float sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();

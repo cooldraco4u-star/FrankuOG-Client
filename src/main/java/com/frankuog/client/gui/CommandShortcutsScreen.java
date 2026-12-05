@@ -2,6 +2,7 @@ package com.frankuog.client.gui;
 
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
+import com.frankuog.client.util.Draw;
 import com.frankuog.client.module.CommandShortcutsModule;
 import com.frankuog.client.module.CommandShortcutsModule.Alias;
 import net.minecraft.client.gl.RenderPipelines;
@@ -34,10 +35,10 @@ public class CommandShortcutsScreen extends Screen {
     protected void init() {
         rx = 184;
         rw = Math.max(220, Math.min(width - rx - 20, 400));
-        fromField = new TextFieldWidget(textRenderer, rx, 62, rw, 18, Text.literal("Shortcut"));
+        fromField = new TextFieldWidget(textRenderer, rx, 80, rw, 18, Text.literal("Shortcut"));
         fromField.setMaxLength(32);
         fromField.setChangedListener(s -> { if (!updating && cur() != null) cur().from = s.trim().replace("/", ""); });
-        toField = new TextFieldWidget(textRenderer, rx, 104, rw, 18, Text.literal("Command"));
+        toField = new TextFieldWidget(textRenderer, rx, 122, rw, 18, Text.literal("Command"));
         toField.setMaxLength(128);
         toField.setChangedListener(s -> { if (!updating && cur() != null) cur().to = s.trim().replaceFirst("^/", ""); });
         addDrawableChild(fromField);
@@ -73,11 +74,12 @@ public class CommandShortcutsScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        Draw.panel(ctx, 20, 40, 170, height - 54);
+        Draw.panel(ctx, rx - 8, 40, rx + rw + 8, height - 54);
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, FrankuOGClient.LOGO, 20, 10, 0f, 0f, 22, 22, 64, 64, 64, 64);
         ctx.drawTextWithShadow(textRenderer, "FRANKUOG COMMAND SHORTCUTS", 48, 17, 0xFFFFA500);
 
-        ctx.fill(20, 40, 170, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "SHORTCUTS", 28, 46, 0xFFFFA500);
         ctx.enableScissor(20, 58, 170, height - 54);
         for (int i = 0; i < module.aliases.size(); i++) {
@@ -91,16 +93,15 @@ public class CommandShortcutsScreen extends Screen {
         }
         ctx.disableScissor();
 
-        ctx.fill(rx - 8, 40, rx + rw + 8, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "SHORTCUT", rx, 46, 0xFFFFA500);
         if (cur() == null) {
             ctx.drawTextWithShadow(textRenderer, "Click \"+ New Shortcut\" to add one.", rx, 70, 0xFF888888);
             return;
         }
-        ctx.drawTextWithShadow(textRenderer, "WHEN I TYPE  /", rx, 52, 0xFF9AA5B1);
-        ctx.drawTextWithShadow(textRenderer, "RUN THIS COMMAND INSTEAD (no slash)", rx, 94, 0xFF9AA5B1);
-        ctx.drawTextWithShadow(textRenderer, "Example:  s   ->   gamemode survival", rx, 134, 0xFF888888);
-        ctx.drawTextWithShadow(textRenderer, "Extra words you type after it are kept.", rx, 146, 0xFF888888);
+        ctx.drawTextWithShadow(textRenderer, "WHEN I TYPE  /", rx, 68, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "RUN THIS COMMAND INSTEAD (no slash)", rx, 110, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "Example:  s   ->   gamemode survival", rx, 154, 0xFF888888);
+        ctx.drawTextWithShadow(textRenderer, "Extra words you type after it are kept.", rx, 166, 0xFF888888);
     }
 
     @Override

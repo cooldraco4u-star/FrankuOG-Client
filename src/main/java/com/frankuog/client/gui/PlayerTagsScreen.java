@@ -2,6 +2,7 @@ package com.frankuog.client.gui;
 
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
+import com.frankuog.client.util.Draw;
 import com.frankuog.client.module.PlayerTagsModule;
 import com.frankuog.client.module.PlayerTagsModule.TagPlayer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -22,7 +23,7 @@ public class PlayerTagsScreen extends Screen {
     private static final double[] MIN = {0.5, -30, 0, 1};
     private static final double[] MAX = {3.0, 60, 100, 64};
     private static final double[] STEP = {0.1, 1, 5, 1};
-    private static final int ROW_Y0 = 136, ROW_H = 22, ROW_GAP = 3, LIST_ROW = 24;
+    private static final int ROW_Y0 = 148, ROW_H = 22, ROW_GAP = 3, LIST_ROW = 24;
 
     private final Screen parent;
     private final PlayerTagsModule module;
@@ -48,10 +49,10 @@ public class PlayerTagsScreen extends Screen {
         rx = 184;
         rw = Math.max(240, Math.min(width - rx - 20, 460));
 
-        nameField = new TextFieldWidget(textRenderer, rx, 62, rw / 2 - 6, 18, Text.literal("Username"));
+        nameField = new TextFieldWidget(textRenderer, rx, 76, rw / 2 - 6, 18, Text.literal("Username"));
         nameField.setMaxLength(32);
         nameField.setChangedListener(s -> { if (!updating && cur() != null) cur().name = s.trim(); });
-        labelField = new TextFieldWidget(textRenderer, rx + rw / 2 + 6, 62, rw / 2 - 6, 18, Text.literal("Label"));
+        labelField = new TextFieldWidget(textRenderer, rx + rw / 2 + 6, 76, rw / 2 - 6, 18, Text.literal("Label"));
         labelField.setMaxLength(32);
         labelField.setChangedListener(s -> { if (!updating && cur() != null) cur().label = s; });
         addDrawableChild(nameField);
@@ -112,6 +113,8 @@ public class PlayerTagsScreen extends Screen {
     // ---- rendering ----
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        Draw.panel(ctx, 20, 40, 170, height - 54);
+        Draw.panel(ctx, rx - 8, 40, rx + rw + 8, height - 54);
         super.render(ctx, mouseX, mouseY, delta);
 
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, FrankuOGClient.LOGO, 20, 10, 0f, 0f, 22, 22, 64, 64, 64, 64);
@@ -120,7 +123,6 @@ public class PlayerTagsScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, hint, width - 20 - textRenderer.getWidth(hint), 17, 0xFF888888);
 
         // left list
-        ctx.fill(20, 40, 170, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "TEAM", 28, 46, 0xFFFFA500);
         ctx.enableScissor(20, 58, 170, height - 54);
         for (int i = 0; i < module.players.size(); i++) {
@@ -136,7 +138,6 @@ public class PlayerTagsScreen extends Screen {
         ctx.disableScissor();
 
         // right panel
-        ctx.fill(rx - 8, 40, rx + rw + 8, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "PLAYER SETTINGS", rx, 46, 0xFFFFA500);
 
         TagPlayer t = cur();
@@ -144,12 +145,12 @@ public class PlayerTagsScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, "Click \"+ New Player\" to add someone.", rx, 70, 0xFF888888);
             return;
         }
-        ctx.drawTextWithShadow(textRenderer, "USERNAME", rx, 52, 0xFF9AA5B1);
-        ctx.drawTextWithShadow(textRenderer, "LABEL (OPTIONAL)", rx + rw / 2 + 6, 52, 0xFF9AA5B1);
-        ctx.drawTextWithShadow(textRenderer, "COLOUR", rx, 90, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "USERNAME", rx, 64, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "LABEL (OPTIONAL)", rx + rw / 2 + 6, 64, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "COLOUR", rx, 102, 0xFF9AA5B1);
 
         for (int i = 0; i < COLORS.length; i++) {
-            int x = rx + i * 28, y = 102;
+            int x = rx + i * 28, y = 114;
             boolean on = (t.color | 0xFF000000) == COLORS[i];
             ctx.fill(x - 2, y - 2, x + 24, y + 24, on ? 0xFFFFFFFF : 0xFF222222);
             ctx.fill(x, y, x + 22, y + 22, COLORS[i]);
@@ -191,7 +192,7 @@ public class PlayerTagsScreen extends Screen {
 
         for (int i = 0; i < COLORS.length; i++) {
             int x = rx + i * 28;
-            if (mx >= x && mx < x + 22 && my >= 102 && my < 124) { t.color = COLORS[i]; return true; }
+            if (mx >= x && mx < x + 22 && my >= 114 && my < 136) { t.color = COLORS[i]; return true; }
         }
         for (int i = 0; i < 4; i++) {
             int y = rowY(i);

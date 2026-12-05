@@ -1,5 +1,6 @@
 package com.frankuog.client.mixin;
 
+import com.frankuog.client.FrankuOGClient;
 import com.frankuog.client.module.ZoomModule;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
@@ -13,6 +14,8 @@ public class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true, require = 0)
     private void frankuog$zoom(Camera camera, float tickProgress, boolean changingFov,
                                CallbackInfoReturnable<Object> cir) {
+        if (!ZoomModule.mixinActive) FrankuOGClient.LOGGER.info("FrankuOG zoom hook is active");
+        ZoomModule.mixinActive = true;
         double f = ZoomModule.currentFactor();
         if (f == 1.0) return;
         Object r = cir.getReturnValue();

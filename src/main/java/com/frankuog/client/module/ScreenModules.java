@@ -51,15 +51,4 @@ public final class ScreenModules {
         public float hotbarScale() { return (float) hotbar.get(); }
         public float crosshairScale() { return (float) crosshair.get(); }
     }
-
-    /** Scale and move the sidebar scoreboard. */
-    public static class ScoreboardTweak extends Module {
-        private final NumberSetting scale = add(new NumberSetting("Scale", 1.0, 0.5, 2.0, 0.05));
-        private final NumberSetting offsetY = add(new NumberSetting("Vertical Offset", 0, -150, 150, 5));
-        public ScoreboardTweak() { super("Scoreboard", "Scale and move the sidebar scoreboard."); }
-        @Override public Item icon() { return Items.OAK_HANGING_SIGN; }
-        @Override public Category category() { return Category.VISUAL; }
-        public float scaleValue() { return (float) scale.get(); }
-        public float offset() { return (float) offsetY.get(); }
-    }
 }

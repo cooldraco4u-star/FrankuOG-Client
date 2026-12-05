@@ -6,6 +6,7 @@ import com.frankuog.client.module.Category;
 import com.frankuog.client.module.Module;
 import com.frankuog.client.setting.BooleanSetting;
 import com.frankuog.client.setting.ColorSetting;
+import com.frankuog.client.setting.ModeSetting;
 import com.frankuog.client.setting.NumberSetting;
 import com.frankuog.client.setting.Setting;
 import net.minecraft.client.gl.RenderPipelines;
@@ -19,9 +20,9 @@ import net.minecraft.text.Text;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Module menu: a grid of cards. Click a card to toggle, click the gear for its settings. */
+/** Module menu: a grid of cards. Click a card to toggle, click the sliders icon for its settings. */
 public class ClickGuiScreen extends Screen {
-    private static final int CW = 112, CH = 72, GAP = 8, SROW = 18, PW = 220;
+    private static final int CW = 112, CH = 72, GAP = 8, PW = 290, HEADER = 44;
     private static final int ORANGE = 0xFFE8890C;
     private static final String[] TAB_NAMES = {"All", "HUD", "Visual", "Movement"};
     private static final Category[] TAB_CATS = {null, Category.HUD, Category.VISUAL, Category.MOVEMENT};
@@ -34,7 +35,15 @@ public class ClickGuiScreen extends Screen {
     private NumberSetting dragging;
     private int cols, gridX, gridY, gridW, gridH;
 
-    public ClickGuiScreen() { super(Text.literal("FrankuOG Client")); }
+    private final Screen parent;
+
+    public ClickGuiScreen() { this(null); }
+    public ClickGuiScreen(Screen parent) {
+        super(Text.literal("FrankuOG Client"));
+        this.parent = parent;
+    }
+
+    @Override public void close() { if (client != null) client.setScreen(parent); }
 
     @Override
     protected void init() {
@@ -78,8 +87,29 @@ public class ClickGuiScreen extends Screen {
     }
     private int tabW(int i) { return textRenderer.getWidth(TAB_NAMES[i]) + 18; }
 
+    // ---- settings panel geometry: rows are {settingIndex (-1 = editor button), y, height} ----
+    private int rowH(Setting s) { return s instanceof NumberSetting ? 34 : 26; }
+
+    private List<int[]> panelRows(int py) {
+        List<int[]> rows = new ArrayList<>();
+        int y = py + HEADER + 8;
+        List<Setting> list = settingsFor.getSettings();
+        for (int i = 0; i < list.size(); i++) {
+            int h = rowH(list.get(i));
+            rows.add(new int[]{i, y, h});
+            y += h + 4;
+        }
+        if (settingsFor.hasEditor()) rows.add(new int[]{-1, y, 26});
+        return rows;
+    }
+
+    private int panelH() {
+        int h = HEADER + 8;
+        for (Setting s : settingsFor.getSettings()) h += rowH(s) + 4;
+        if (settingsFor.hasEditor()) h += 30;
+        return h + 8;
+    }
     private int panelX() { return width / 2 - PW / 2; }
-    private int panelH() { return 30 + (settingsFor.getSettings().size() + (settingsFor.hasEditor() ? 1 : 0)) * SROW + 8; }
     private int panelY() { return Math.max(8, (height - panelH()) / 2); }
 
     // ---------- rendering ----------
@@ -95,8 +125,7 @@ public class ClickGuiScreen extends Screen {
 
         for (int i = 0; i < TAB_NAMES.length; i++) {
             int x = tabX(i), w = tabW(i);
-            boolean sel = i == tab;
-            ctx.fill(x, 38, x + w, 52, sel ? ORANGE : 0xC0202020);
+            ctx.fill(x, 38, x + w, 52, i == tab ? ORANGE : 0xC0202020);
             ctx.drawTextWithShadow(textRenderer, TAB_NAMES[i], x + 9, 41, 0xFFFFFFFF);
         }
 
@@ -116,14 +145,13 @@ public class ClickGuiScreen extends Screen {
 
     private void drawCard(DrawContext ctx, Module m, int x, int y, int mx, int my) {
         boolean hover = settingsFor == null && mx >= x && mx < x + CW && my >= y && my < y + CH;
-        int border = m.isEnabled() ? ORANGE : 0xFF3A3A3A;
-        ctx.fill(x, y, x + CW, y + CH, border);
+        ctx.fill(x, y, x + CW, y + CH, m.isEnabled() ? ORANGE : 0xFF3A3A3A);
         ctx.fill(x + 1, y + 1, x + CW - 1, y + CH - 1, hover ? 0xFF262626 : 0xFF1A1A1A);
 
         ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(m.getName(), CW - 12), x + 6, y + 6, 0xFFFFFFFF);
         ctx.drawItem(new ItemStack(m.icon()), x + CW / 2 - 8, y + 26);
 
-        if (!m.getSettings().isEmpty() || m.hasEditor()) {          // little "sliders" icon = settings button
+        if (!m.getSettings().isEmpty() || m.hasEditor()) {
             boolean gh = settingsFor == null && mx >= x + 4 && mx < x + 24 && my >= y + CH - 20 && my < y + CH - 4;
             int c = gh ? 0xFFFFA500 : 0xFF999999;
             ctx.fill(x + 8, y + CH - 16, x + 20, y + CH - 14, c);
@@ -137,41 +165,69 @@ public class ClickGuiScreen extends Screen {
 
     private void drawPanel(DrawContext ctx, int mx, int my) {
         int px = panelX(), py = panelY(), ph = panelH();
-        ctx.fill(0, 0, width, height, 0xA0000000);
+        ctx.fill(0, 0, width, height, 0xB0000000);
         ctx.fill(px - 1, py - 1, px + PW + 1, py + ph + 1, ORANGE);
         ctx.fill(px, py, px + PW, py + ph, 0xFF141414);
-        ctx.drawTextWithShadow(textRenderer, settingsFor.getName() + " Settings", px + 8, py + 6, 0xFFFFA500);
-        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(settingsFor.getDescription(), PW - 16),
-                px + 8, py + 17, 0xFF888888);
 
-        int ry = py + 30;
-        for (Setting s : settingsFor.getSettings()) {
-            boolean hover = mx >= px && mx < px + PW && my >= ry && my < ry + SROW;
-            ctx.fill(px + 6, ry, px + PW - 6, ry + SROW - 2, hover ? 0xFF2C2C2C : 0xFF202020);
-            int ty = ry + 5;
-            if (s instanceof BooleanSetting b) {
-                ctx.drawTextWithShadow(textRenderer, s.getName() + ": " + (b.get() ? "ON" : "OFF"),
-                        px + 12, ty, b.get() ? 0xFF55FF55 : 0xFFFF5555);
-            } else if (s instanceof NumberSetting n) {
-                int fill = (int) ((PW - 12) * n.fraction());
-                ctx.fill(px + 6, ry, px + 6 + fill, ry + SROW - 2, 0xC0E8890C);
-                ctx.drawTextWithShadow(textRenderer, s.getName() + ": " + n.display(), px + 12, ty, 0xFFFFFFFF);
-            } else if (s instanceof ColorSetting c) {
-                ctx.drawTextWithShadow(textRenderer, s.getName(), px + 12, ty, 0xFFFFFFFF);
-                ctx.fill(px + PW - 30, ry + 3, px + PW - 10, ry + SROW - 5, c.get());
+        // header
+        ctx.fill(px, py, px + PW, py + HEADER, 0xFF1E1E1E);
+        ctx.fill(px, py + HEADER - 1, px + PW, py + HEADER, ORANGE);
+        ctx.fill(px + 8, py + 8, px + 34, py + 34, 0xFF2A2A2A);
+        ctx.drawItem(new ItemStack(settingsFor.icon()), px + 13, py + 13);
+        ctx.drawTextWithShadow(textRenderer, settingsFor.getName(), px + 42, py + 10, 0xFFFFA500);
+        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(settingsFor.getDescription(), PW - 54),
+                px + 42, py + 24, 0xFF9A9A9A);
+
+        List<Setting> list = settingsFor.getSettings();
+        for (int[] r : panelRows(py)) {
+            int ry = r[1], rh = r[2];
+            boolean hover = mx >= px && mx < px + PW && my >= ry && my < ry + rh;
+            int left = px + 8, right = px + PW - 8;
+
+            if (r[0] < 0) {                          // editor button
+                ctx.fill(left, ry, right, ry + rh, hover ? 0xFFC8780A : 0xFFA8650A);
+                String t = "Open Editor...";
+                ctx.drawTextWithShadow(textRenderer, t, px + PW / 2 - textRenderer.getWidth(t) / 2, ry + 9, 0xFFFFFFFF);
+                continue;
             }
-            ry += SROW;
-        }
-        if (settingsFor.hasEditor()) {
-            boolean hover = mx >= px && mx < px + PW && my >= ry && my < ry + SROW;
-            ctx.fill(px + 6, ry, px + PW - 6, ry + SROW - 2, hover ? 0xFFC8780A : 0xFFA8650A);
-            ctx.drawTextWithShadow(textRenderer, "Open Editor...", px + 12, ry + 5, 0xFFFFFFFF);
+            Setting s = list.get(r[0]);
+            ctx.fill(left, ry, right, ry + rh, hover ? 0xFF222222 : 0xFF1B1B1B);
+            ctx.fill(left, ry, left + 2, ry + rh, 0xFF3A3A3A);
+            int lx = px + 16, rx = px + PW - 16;
+
+            if (s instanceof BooleanSetting b) {
+                ctx.drawTextWithShadow(textRenderer, s.getName(), lx, ry + 9, 0xFFFFFFFF);
+                int tx = rx - 30;
+                ctx.fill(tx, ry + 6, tx + 30, ry + 20, b.get() ? ORANGE : 0xFF444444);
+                int kx = b.get() ? tx + 17 : tx + 2;
+                ctx.fill(kx, ry + 8, kx + 11, ry + 18, 0xFFFFFFFF);
+            } else if (s instanceof NumberSetting n) {
+                ctx.drawTextWithShadow(textRenderer, s.getName(), lx, ry + 6, 0xFFFFFFFF);
+                String v = n.display();
+                ctx.drawTextWithShadow(textRenderer, v, rx - textRenderer.getWidth(v), ry + 6, 0xFFFFA500);
+                int trackW = rx - lx;
+                ctx.fill(lx, ry + 23, rx, ry + 26, 0xFF333333);
+                int fill = (int) (trackW * n.fraction());
+                ctx.fill(lx, ry + 23, lx + fill, ry + 26, ORANGE);
+                ctx.fill(lx + fill - 3, ry + 19, lx + fill + 3, ry + 30, 0xFFFFFFFF);
+            } else if (s instanceof ColorSetting c) {
+                ctx.drawTextWithShadow(textRenderer, s.getName(), lx, ry + 9, 0xFFFFFFFF);
+                ctx.fill(rx - 28, ry + 5, rx, ry + 21, 0xFF000000);
+                ctx.fill(rx - 27, ry + 6, rx - 1, ry + 20, c.get());
+            } else if (s instanceof ModeSetting m) {
+                ctx.drawTextWithShadow(textRenderer, s.getName(), lx, ry + 9, 0xFFFFFFFF);
+                String v = "< " + m.get() + " >";
+                int w = textRenderer.getWidth(v) + 12;
+                ctx.fill(rx - w, ry + 4, rx, ry + 22, 0xFF2A2A2A);
+                ctx.drawTextWithShadow(textRenderer, v, rx - w + 6, ry + 9, 0xFFFFA500);
+            }
         }
     }
 
     // ---------- input ----------
     private void setSlider(NumberSetting n, double mouseX) {
-        n.setFraction((mouseX - (panelX() + 6)) / (double) (PW - 12));
+        int lx = panelX() + 16, rx = panelX() + PW - 16;
+        n.setFraction((mouseX - lx) / (double) (rx - lx));
     }
 
     @Override
@@ -181,17 +237,17 @@ public class ClickGuiScreen extends Screen {
 
         if (settingsFor != null) {
             int px = panelX(), py = panelY();
-            boolean inside = mx >= px && mx < px + PW && my >= py && my < py + panelH();
-            if (!inside) { settingsFor = null; return true; }
-            int idx = (int) ((my - (py + 30)) / SROW);
+            if (mx < px || mx >= px + PW || my < py || my >= py + panelH()) { settingsFor = null; return true; }
             List<Setting> list = settingsFor.getSettings();
-            if (my >= py + 30 && idx >= 0 && idx < list.size()) {
-                Setting s = list.get(idx);
+            for (int[] r : panelRows(py)) {
+                if (my < r[1] || my >= r[1] + r[2]) continue;
+                if (r[0] < 0) { settingsFor.openEditor(client, this); return true; }
+                Setting s = list.get(r[0]);
                 if (s instanceof BooleanSetting b) b.toggle();
                 else if (s instanceof ColorSetting c) c.cycle();
+                else if (s instanceof ModeSetting m) m.cycle();
                 else if (s instanceof NumberSetting n) { dragging = n; setSlider(n, mx); }
-            } else if (settingsFor.hasEditor() && my >= py + 30 && idx == list.size()) {
-                settingsFor.openEditor(client, this);
+                return true;
             }
             return true;
         }

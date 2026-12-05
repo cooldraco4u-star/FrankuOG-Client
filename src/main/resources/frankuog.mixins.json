@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "GameRendererMixin",
-    "ItemEntityRendererMixin"
+    "ItemEntityRendererMixin",
+    "ParticleManagerMixin",
+    "HandledScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

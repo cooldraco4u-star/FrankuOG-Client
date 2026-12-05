@@ -8,7 +8,7 @@ import net.minecraft.item.Items;
 /** Changes creative/spectator flying speed. Only applies while the game already lets you fly. */
 public class FlySpeedModule extends Module {
     private static final float DEFAULT = 0.05f;
-    private final NumberSetting speed = add(new NumberSetting("Fly Speed", 2.0, 1.0, 5.0, 0.5));
+    private final NumberSetting speed = add(new NumberSetting("Fly Speed", 2.0, 1.0, 20.0, 0.5));
 
     public FlySpeedModule() { super("Fly Speed", "Faster creative flying."); }
     @Override public Item icon() { return Items.ELYTRA; }

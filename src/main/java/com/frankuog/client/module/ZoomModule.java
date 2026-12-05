@@ -14,6 +14,8 @@ import org.lwjgl.glfw.GLFW;
 /** Zoom key (default C). Hold or toggle, scroll to adjust, smooth in/out. */
 public class ZoomModule extends Module {
     private static ZoomModule instance;
+    /** Set by the game-renderer mixin; if it never becomes true the mixin did not apply. */
+    public static volatile boolean mixinActive;
 
     private final BooleanSetting toggleMode = add(new BooleanSetting("Toggle Mode (off = Hold)", false));
     private final BooleanSetting scrollAdjust = add(new BooleanSetting("Scroll Zoom", true));
@@ -29,6 +31,7 @@ public class ZoomModule extends Module {
     private double current = 1.0;
     private long lastNanos;
     private Double savedSens;
+    private Integer savedFov;
 
     public ZoomModule() {
         super("Zoom", "Hold or toggle the zoom key. Scroll to change the zoom level.");
@@ -67,6 +70,15 @@ public class ZoomModule extends Module {
         if (want && !zooming) { zooming = true; level = Math.min(startZoom.get(), maxZoom.get()); }
         else if (!want && zooming) zooming = false;
         updateSensitivity(mc);
+
+        // Fallback if the FOV hook did not apply: use the normal FOV option (limited to 30 and up).
+        if (zooming && !mixinActive) {
+            if (savedFov == null) savedFov = mc.options.getFov().getValue();
+            mc.options.getFov().setValue(Math.max(30, Math.min(110, (int) (savedFov / level))));
+        } else if (savedFov != null) {
+            mc.options.getFov().setValue(savedFov);
+            savedFov = null;
+        }
     }
 
     @Override
@@ -81,7 +93,10 @@ public class ZoomModule extends Module {
         zooming = false;
         toggled = false;
         updateSensitivity(mc);
+        if (savedFov != null) { mc.options.getFov().setValue(savedFov); savedFov = null; }
     }
+
+    @Override public boolean isPersistent() { return false; }
 
     private void updateSensitivity(MinecraftClient mc) {
         if (zooming && lowerSens.get()) {

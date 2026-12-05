@@ -16,10 +16,12 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Block Outline, Block Highlight (filled), and Place (recently placed blocks). */
+/** Block Outline, Block Highlight (filled face), and Place (recently placed blocks). */
 public final class BlockModules {
     private BlockModules() {}
 
@@ -31,6 +33,28 @@ public final class BlockModules {
         var shape = mc.world.getBlockState(pos).getOutlineShape(mc.world, pos);
         if (shape.isEmpty()) return null;
         return shape.getBoundingBox().offset(pos).expand(0.002);
+    }
+
+    static Direction targetedSide(MinecraftClient mc) {
+        if (mc.crosshairTarget instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK) return b.getSide();
+        return null;
+    }
+
+    static Vec3d[] faceCorners(Box b, Direction d) {
+        return switch (d) {
+            case UP -> new Vec3d[]{ new Vec3d(b.minX, b.maxY, b.minZ), new Vec3d(b.maxX, b.maxY, b.minZ),
+                    new Vec3d(b.maxX, b.maxY, b.maxZ), new Vec3d(b.minX, b.maxY, b.maxZ) };
+            case DOWN -> new Vec3d[]{ new Vec3d(b.minX, b.minY, b.minZ), new Vec3d(b.maxX, b.minY, b.minZ),
+                    new Vec3d(b.maxX, b.minY, b.maxZ), new Vec3d(b.minX, b.minY, b.maxZ) };
+            case NORTH -> new Vec3d[]{ new Vec3d(b.minX, b.minY, b.minZ), new Vec3d(b.maxX, b.minY, b.minZ),
+                    new Vec3d(b.maxX, b.maxY, b.minZ), new Vec3d(b.minX, b.maxY, b.minZ) };
+            case SOUTH -> new Vec3d[]{ new Vec3d(b.minX, b.minY, b.maxZ), new Vec3d(b.maxX, b.minY, b.maxZ),
+                    new Vec3d(b.maxX, b.maxY, b.maxZ), new Vec3d(b.minX, b.maxY, b.maxZ) };
+            case WEST -> new Vec3d[]{ new Vec3d(b.minX, b.minY, b.minZ), new Vec3d(b.minX, b.minY, b.maxZ),
+                    new Vec3d(b.minX, b.maxY, b.maxZ), new Vec3d(b.minX, b.maxY, b.minZ) };
+            default -> new Vec3d[]{ new Vec3d(b.maxX, b.minY, b.minZ), new Vec3d(b.maxX, b.minY, b.maxZ),
+                    new Vec3d(b.maxX, b.maxY, b.maxZ), new Vec3d(b.maxX, b.maxY, b.minZ) };
+        };
     }
 
     public static class Outline extends Module {
@@ -49,21 +73,29 @@ public final class BlockModules {
 
     public static class Highlight extends Module {
         private final ColorSetting color = add(new ColorSetting("Color", 0xFFFFA500));
-        private final NumberSetting opacity = add(new NumberSetting("Opacity %", 25, 5, 80, 5));
+        private final NumberSetting opacity = add(new NumberSetting("Opacity %", 30, 5, 80, 5));
         private final BooleanSetting pulse = add(new BooleanSetting("Pulse", true));
-        public Highlight() { super("BlockHighlight", "Tinted highlight on the block you look at."); }
+        private final BooleanSetting outline = add(new BooleanSetting("Outline", true));
+        public Highlight() { super("BlockHighlight", "Tints the face of the block you look at."); }
         @Override public Item icon() { return Items.GLOW_ITEM_FRAME; }
         @Override public Category category() { return Category.VISUAL; }
         @Override public void onOverlay(DrawContext ctx, MinecraftClient mc, float tp) {
             Box b = targetedBox(mc);
-            if (b == null) return;
+            Direction side = targetedSide(mc);
+            if (b == null || side == null) return;
             WorldToScreen w = WorldToScreen.create(mc, ctx, tp);
             if (w == null) return;
-            float[] r = w.projectBox(b);
-            if (r == null) return;
-            double k = pulse.get() ? 0.65 + 0.35 * Math.sin(System.currentTimeMillis() / 250.0) : 1.0;
+            Vec3d[] c = faceCorners(b, side);
+            float[][] p = new float[4][];
+            for (int i = 0; i < 4; i++) {
+                float[] s = w.project(c[i]);
+                if (s == null) return;
+                p[i] = s;
+            }
+            double k = pulse.get() ? 0.7 + 0.3 * Math.sin(System.currentTimeMillis() / 250.0) : 1.0;
             int a = (int) (opacity.get() * 2.55 * k);
-            ctx.fill((int) r[0], (int) r[1], (int) r[2], (int) r[3], (a << 24) | (color.get() & 0x00FFFFFF));
+            Draw.fillQuad(ctx, p, (a << 24) | (color.get() & 0x00FFFFFF));
+            if (outline.get()) Draw.box3D(ctx, w, b, color.get(), 1);
         }
     }
 

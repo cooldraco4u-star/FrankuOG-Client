@@ -2,6 +2,7 @@ package com.frankuog.client.gui;
 
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
+import com.frankuog.client.util.Draw;
 import com.frankuog.client.module.WaypointsModule;
 import com.frankuog.client.module.WaypointsModule.Waypoint;
 import net.minecraft.client.gl.RenderPipelines;
@@ -39,7 +40,7 @@ public class WaypointsScreen extends Screen {
     protected void init() {
         rx = 184;
         rw = Math.max(220, Math.min(width - rx - 20, 400));
-        nameField = new TextFieldWidget(textRenderer, rx, 62, rw, 18, Text.literal("Name"));
+        nameField = new TextFieldWidget(textRenderer, rx, 80, rw, 18, Text.literal("Name"));
         nameField.setMaxLength(24);
         nameField.setChangedListener(s -> { if (!updating && cur() != null) cur().name = s; });
         addDrawableChild(nameField);
@@ -73,11 +74,12 @@ public class WaypointsScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        Draw.panel(ctx, 20, 40, 170, height - 54);
+        Draw.panel(ctx, rx - 8, 40, rx + rw + 8, height - 54);
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, FrankuOGClient.LOGO, 20, 10, 0f, 0f, 22, 22, 64, 64, 64, 64);
         ctx.drawTextWithShadow(textRenderer, "FRANKUOG WAYPOINTS", 48, 17, 0xFFFFA500);
 
-        ctx.fill(20, 40, 170, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "SAVED", 28, 46, 0xFFFFA500);
         ctx.enableScissor(20, 58, 170, height - 54);
         for (int i = 0; i < module.points.size(); i++) {
@@ -91,23 +93,22 @@ public class WaypointsScreen extends Screen {
         }
         ctx.disableScissor();
 
-        ctx.fill(rx - 8, 40, rx + rw + 8, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "WAYPOINT", rx, 46, 0xFFFFA500);
         Waypoint w = cur();
         if (w == null) {
             ctx.drawTextWithShadow(textRenderer, "Click \"+ Add Here\" (or press B in game).", rx, 70, 0xFF888888);
             return;
         }
-        ctx.drawTextWithShadow(textRenderer, "NAME", rx, 52, 0xFF9AA5B1);
-        ctx.drawTextWithShadow(textRenderer, "COLOUR", rx, 90, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "NAME", rx, 68, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "COLOUR", rx, 108, 0xFF9AA5B1);
         for (int i = 0; i < COLORS.length; i++) {
             int x = rx + i * 28;
             boolean on = (w.color | 0xFF000000) == COLORS[i];
-            ctx.fill(x - 2, 100, x + 24, 126, on ? 0xFFFFFFFF : 0xFF222222);
-            ctx.fill(x, 102, x + 22, 124, COLORS[i]);
+            ctx.fill(x - 2, 118, x + 24, 144, on ? 0xFFFFFFFF : 0xFF222222);
+            ctx.fill(x, 120, x + 22, 142, COLORS[i]);
         }
-        ctx.drawTextWithShadow(textRenderer, String.format("X %.0f   Y %.0f   Z %.0f", w.x, w.y, w.z), rx, 140, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, "Dimension: " + w.dim, rx, 154, 0xFF888888);
+        ctx.drawTextWithShadow(textRenderer, String.format("X %.0f   Y %.0f   Z %.0f", w.x, w.y, w.z), rx, 158, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, "Dimension: " + w.dim, rx, 172, 0xFF888888);
     }
 
     @Override
@@ -125,7 +126,7 @@ public class WaypointsScreen extends Screen {
         if (w == null) return false;
         for (int i = 0; i < COLORS.length; i++) {
             int x = rx + i * 28;
-            if (mx >= x && mx < x + 22 && my >= 102 && my < 124) { w.color = COLORS[i]; return true; }
+            if (mx >= x && mx < x + 22 && my >= 120 && my < 142) { w.color = COLORS[i]; return true; }
         }
         return false;
     }

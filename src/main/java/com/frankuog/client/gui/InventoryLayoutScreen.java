@@ -2,6 +2,7 @@ package com.frankuog.client.gui;
 
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
+import com.frankuog.client.util.Draw;
 import com.frankuog.client.module.InventoryLayoutModule;
 import com.frankuog.client.module.InventoryLayoutModule.Kit;
 import net.minecraft.client.gl.RenderPipelines;
@@ -34,7 +35,7 @@ public class InventoryLayoutScreen extends Screen {
     protected void init() {
         rx = 184;
         rw = Math.max(220, Math.min(width - rx - 20, 400));
-        nameField = new TextFieldWidget(textRenderer, rx, 62, rw, 18, Text.literal("Kit name"));
+        nameField = new TextFieldWidget(textRenderer, rx, 80, rw, 18, Text.literal("Kit name"));
         nameField.setMaxLength(24);
         nameField.setChangedListener(s -> { if (!updating && cur() != null) cur().name = s; });
         addDrawableChild(nameField);
@@ -49,17 +50,17 @@ public class InventoryLayoutScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save Kit (current inventory)"), b -> {
             if (cur() != null && client != null && client.player != null) module.saveKit(cur(), client);
-        }).dimensions(rx, 94, rw, 20).build());
+        }).dimensions(rx, 112, rw, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Apply Kit"), b -> {
             if (cur() != null && client != null) { module.apply(cur(), client); close(); }
-        }).dimensions(rx, 120, rw, 20).build());
+        }).dimensions(rx, 138, rw, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Delete Kit"), b -> {
             if (cur() != null) {
                 module.kits.remove(sel);
                 sel = Math.min(sel, module.kits.size() - 1);
                 sync();
             }
-        }).dimensions(rx, 146, rw, 20).build());
+        }).dimensions(rx, 164, rw, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close())
                 .dimensions(rx, height - 44, rw, 20).build());
         sync();
@@ -75,11 +76,12 @@ public class InventoryLayoutScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        Draw.panel(ctx, 20, 40, 170, height - 54);
+        Draw.panel(ctx, rx - 8, 40, rx + rw + 8, height - 54);
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, FrankuOGClient.LOGO, 20, 10, 0f, 0f, 22, 22, 64, 64, 64, 64);
         ctx.drawTextWithShadow(textRenderer, "FRANKUOG INVENTORY LAYOUT", 48, 17, 0xFFFFA500);
 
-        ctx.fill(20, 40, 170, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "KITS", 28, 46, 0xFFFFA500);
         ctx.enableScissor(20, 58, 170, height - 54);
         for (int i = 0; i < module.kits.size(); i++) {
@@ -92,15 +94,14 @@ public class InventoryLayoutScreen extends Screen {
         }
         ctx.disableScissor();
 
-        ctx.fill(rx - 8, 40, rx + rw + 8, height - 54, 0xFF111111);
         ctx.drawTextWithShadow(textRenderer, "KIT", rx, 46, 0xFFFFA500);
         if (cur() == null) {
             ctx.drawTextWithShadow(textRenderer, "Click \"+ New Kit\", arrange your inventory, then Save Kit.", rx, 70, 0xFF888888);
             return;
         }
-        ctx.drawTextWithShadow(textRenderer, "KIT NAME", rx, 52, 0xFF9AA5B1);
-        ctx.drawTextWithShadow(textRenderer, "Apply moves items so your inventory matches the saved layout.", rx, 176, 0xFF888888);
-        ctx.drawTextWithShadow(textRenderer, "\"Last Death\" is saved automatically when you die.", rx, 188, 0xFF888888);
+        ctx.drawTextWithShadow(textRenderer, "KIT NAME", rx, 68, 0xFF9AA5B1);
+        ctx.drawTextWithShadow(textRenderer, "Apply moves items so your inventory matches the saved layout.", rx, 196, 0xFF888888);
+        ctx.drawTextWithShadow(textRenderer, "\"Last Death\" is saved automatically when you die.", rx, 208, 0xFF888888);
     }
 
     @Override
