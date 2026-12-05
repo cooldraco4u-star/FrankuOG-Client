@@ -24,7 +24,7 @@ jobs:
             if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/world/ClientWorld.class'; then JAR="$j"; break; fi
           done
           echo "Using: $JAR" > api-dump.txt
-          unzip -l "$JAR" | grep -i -E 'Skin|Cape|Avatar|PlayerEntityRender|InventoryScreen|GameMenu|NativeImage|TextureManager|ParticleManager|HandledScreen' > classes.txt || true
+          unzip -l "$JAR" | grep -i -E 'Skin|Cape|Avatar|PlayerEntityRender|InventoryScreen|GameMenu|NativeImage|TextureManager|ParticleManager|HandledScreen|AssetInfo|BillboardParticle|CritParticle|Crit' > classes.txt || true
           for c in \
             net.minecraft.client.gui.screen.GameMenuScreen \
             net.minecraft.client.gui.screen.ingame.InventoryScreen \
@@ -51,6 +51,16 @@ jobs:
             net.minecraft.particle.ParticleTypes \
             net.minecraft.particle.ParticleEffect \
             net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents \
+            'net.minecraft.util.AssetInfo' \
+            'net.minecraft.util.AssetInfo$TextureAsset' \
+            'net.minecraft.util.AssetInfo$TextureAssetInfo' \
+            'net.minecraft.util.AssetInfo$SkinAssetInfo' \
+            'net.minecraft.entity.player.SkinTextures$SkinOverride' \
+            net.minecraft.entity.PlayerLikeEntity \
+            net.minecraft.client.network.ClientPlayerLikeEntity \
+            net.minecraft.client.particle.BillboardParticle \
+            net.minecraft.client.particle.SpriteBillboardParticle \
+            net.minecraft.client.particle.CrackParticle \
             net.fabricmc.fabric.api.client.screen.v1.Screens; do
             echo "=================== $c" >> api-dump.txt
             javap -p -cp "$CP" "$c" >> api-dump.txt 2>&1 || true
