@@ -1,5 +1,6 @@
 package com.frankuog.client;
 
+import com.frankuog.client.cape.CapeNet;
 import com.frankuog.client.gui.ClickGuiScreen;
 import com.frankuog.client.gui.FrankuMenu;
 import com.frankuog.client.gui.HudEditorScreen;
@@ -58,6 +59,7 @@ public class FrankuOGClient implements ClientModInitializer {
                 }
             }
             if (mc.player == null) return;
+            CapeNet.tick(mc);
             for (Module m : MODULES.all()) {
                 while (m.getToggleKey().wasPressed()) {
                     if (mc.currentScreen == null) m.toggle();

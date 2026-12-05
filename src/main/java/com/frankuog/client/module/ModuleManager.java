@@ -51,6 +51,7 @@ public class ModuleManager {
         modules.add(new ElytraIndicatorModule());
         modules.add(new ItemScrollerModule());
         modules.add(new ParticlesModule());
+        modules.add(new CritColorModule());
         modules.add(new InfoModules.Fps());
         modules.add(new InfoModules.Coordinates());
         modules.add(new InfoModules.Direction());

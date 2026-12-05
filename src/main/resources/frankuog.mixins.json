@@ -6,7 +6,8 @@
     "GameRendererMixin",
     "ItemEntityRendererMixin",
     "ParticleManagerMixin",
-    "HandledScreenAccessor"
+    "HandledScreenAccessor",
+    "PlayerEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0
