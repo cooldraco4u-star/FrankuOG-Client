@@ -1,5 +1,6 @@
 package com.frankuog.client.mixin;
 
+import com.frankuog.client.FrankuOGClient;
 import com.frankuog.client.cape.CapeManager;
 import com.frankuog.client.cape.CapeNet;
 import net.minecraft.client.MinecraftClient;
@@ -15,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
+    private static boolean frankuog$logged;
+
     @Inject(method = "updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
             at = @At("RETURN"), require = 0)
     private void frankuog$cape(PlayerLikeEntity entity, PlayerEntityRenderState state, float tickProgress, CallbackInfo ci) {
@@ -24,5 +27,7 @@ public class PlayerEntityRendererMixin {
         if (asset == null) return;
         SkinTextures s = state.skinTextures;
         state.skinTextures = new SkinTextures(s.body(), asset, asset, s.model(), s.secure());
+        state.capeVisible = true;
+        if (!frankuog$logged) { frankuog$logged = true; FrankuOGClient.LOGGER.info("FrankuOG cape hook (renderer) is active"); }
     }
 }
