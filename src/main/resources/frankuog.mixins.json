@@ -8,7 +8,9 @@
     "ParticleManagerMixin",
     "HandledScreenAccessor",
     "PlayerEntityRendererMixin",
-    "AbstractClientPlayerEntityMixin"
+    "AbstractClientPlayerEntityMixin",
+    "CameraMixin",
+    "EntityLookMixin"
   ],
   "injectors": {
     "defaultRequire": 0

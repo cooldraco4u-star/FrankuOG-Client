@@ -6,6 +6,7 @@ import com.frankuog.client.gui.HudEditorScreen;
 import com.frankuog.client.module.CrosshairModule;
 import com.frankuog.client.module.FreecamModule;
 import com.frankuog.client.module.ItemScrollerModule;
+import com.frankuog.client.module.ShulkerTooltipModule;
 import com.frankuog.client.module.HideHudModules;
 import com.frankuog.client.module.ScreenModules;
 import com.frankuog.client.module.Module;
@@ -41,6 +42,7 @@ public class FrankuOGClient implements ClientModInitializer {
         Config.load(MODULES);
         FrankuMenu.register();
         ItemScrollerModule.register(MODULES);
+        ShulkerTooltipModule.register(MODULES);
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.frankuog.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));

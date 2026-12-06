@@ -1,6 +1,7 @@
 {
   "key.frankuog.gui": "Open FrankuOG Client GUI",
   "key.frankuog.zoom": "Zoom",
+  "key.frankuog.freelook": "Freelook",
   "key.frankuog.waypoint_add": "Add Waypoint Here",
   "key.category.frankuog.main": "FrankuOG Client",
   "key.frankuog.toggle.action_bar": "Toggle Action Bar",
@@ -24,6 +25,7 @@
   "key.frankuog.toggle.fog": "Toggle Fog",
   "key.frankuog.toggle.frankuog_menu": "Toggle FrankuOG Menu",
   "key.frankuog.toggle.freecam": "Toggle Freecam",
+  "key.frankuog.toggle.freelook": "Toggle Freelook",
   "key.frankuog.toggle.fullbright": "Toggle Fullbright",
   "key.frankuog.toggle.gui_scale": "Toggle GUI Scale",
   "key.frankuog.toggle.health_indicator": "Toggle Health Indicator",

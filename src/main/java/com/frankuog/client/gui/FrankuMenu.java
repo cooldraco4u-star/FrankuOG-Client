@@ -3,6 +3,7 @@ package com.frankuog.client.gui;
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
 import com.frankuog.client.cape.CapeManager;
+import com.frankuog.client.cape.CustomCapes;
 import com.frankuog.client.module.MenuModule;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -17,6 +18,7 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import java.util.List;
 
 /**
@@ -50,7 +52,7 @@ public final class FrankuMenu {
                     Config.save(FrankuOGClient.MODULES);
                     client.setScreen(screen);
                 }).dimensions(w - 124, h - 28, 116, 20).build());
-                addCapeButtons(buttons);
+                addCapeButtons(buttons, client, screen);
                 ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> drawFranku(s, ctx, mx, my));
             } else {
                 buttons.add(ButtonWidget.builder(Text.literal("FrankuOG Menu"), b -> {
@@ -86,21 +88,13 @@ public final class FrankuMenu {
         ctx.fill(x2 - 1, y1, x2, y2, color);
     }
 
-    // ---------- player preview + capes ----------
+    // ---------- player preview + cape button ----------
     private static final int PREV_X1 = 12, PREV_Y1 = 84, PREV_X2 = 140, PREV_Y2 = 240;
-    private static final int CAPE_X = 12, CAPE_Y = 266, CAPE_W = 20, CAPE_H = 32, CAPE_COLS = 7;
+    private static final int CAPE_BTN_X = 12, CAPE_BTN_Y = 250, CAPE_BTN_W = 128, CAPE_BTN_H = 30;
 
-    private static int capeX(int i) { return CAPE_X + (i % CAPE_COLS) * (CAPE_W + 4); }
-    private static int capeY(int i) { return CAPE_Y + (i / CAPE_COLS) * (CAPE_H + 4); }
-
-    private static void addCapeButtons(List<ClickableWidget> buttons) {
-        for (int i = 0; i <= CapeManager.CAPES.length; i++) {
-            final String id = i == 0 ? "" : CapeManager.CAPES[i - 1][0];
-            buttons.add(ButtonWidget.builder(Text.empty(), b -> {
-                CapeManager.selected = id;
-                Config.save(FrankuOGClient.MODULES);
-            }).dimensions(capeX(i), capeY(i), CAPE_W, CAPE_H).build());
-        }
+    private static void addCapeButtons(List<ClickableWidget> buttons, MinecraftClient client, Screen screen) {
+        buttons.add(ButtonWidget.builder(Text.empty(), b -> client.setScreen(new CapeScreen(screen)))
+                .dimensions(CAPE_BTN_X, CAPE_BTN_Y, CAPE_BTN_W, CAPE_BTN_H).build());
     }
 
     private static void drawPreviewAndCapes(DrawContext ctx, MinecraftClient mc, int mx, int my) {
@@ -113,27 +107,25 @@ public final class FrankuMenu {
                     (float) mx, (float) my, mc.player);
         }
 
-        // capes
-        ctx.fill(CAPE_X, CAPE_Y - 13, CAPE_X + 2, CAPE_Y - 4, ORANGE);
-        ctx.drawTextWithShadow(mc.textRenderer, "CAPES", CAPE_X + 6, CAPE_Y - 13, TEXT);
-        String name = CapeManager.selected.isEmpty() ? "None" : CapeManager.selected;
-        for (String[] c : CapeManager.CAPES) if (c[0].equals(CapeManager.selected)) name = c[1];
-        ctx.drawTextWithShadow(mc.textRenderer, name, CAPE_X + 50, CAPE_Y - 13, MUTED);
-
-        for (int i = 0; i <= CapeManager.CAPES.length; i++) {
-            String id = i == 0 ? "" : CapeManager.CAPES[i - 1][0];
-            int x = capeX(i), y = capeY(i);
-            boolean sel = CapeManager.selected.equals(id);
-            boolean hover = mx >= x && mx < x + CAPE_W && my >= y && my < y + CAPE_H;
-            ctx.fill(x - 2, y - 2, x + CAPE_W + 2, y + CAPE_H + 2, sel ? ORANGE : (hover ? 0xFF6A6F80 : BORDER));
-            if (i == 0) {
-                ctx.fill(x, y, x + CAPE_W, y + CAPE_H, 0xFF14161D);
-                ctx.drawTextWithShadow(mc.textRenderer, "x", x + 7, y + 12, MUTED);
-            } else {
-                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, CapeManager.texture(id), x, y, 1f, 1f,
-                        CAPE_W, CAPE_H, 10, 16, 64, 32);
-            }
+        // cape button
+        int x1 = CAPE_BTN_X, y1 = CAPE_BTN_Y, x2 = x1 + CAPE_BTN_W, y2 = y1 + CAPE_BTN_H;
+        boolean hover = mx >= x1 && mx < x2 && my >= y1 && my < y2;
+        ctx.fill(x1 - 1, y1 - 1, x2 + 1, y2 + 1, hover ? ORANGE : BORDER);
+        ctx.fillGradient(x1, y1, x2, y2, hover ? 0xFF262A38 : 0xFF1B1E28, hover ? 0xFF1B1E29 : 0xFF13151C);
+        ctx.fill(x1, y1, x1 + 2, y2, ORANGE);
+        CustomCapes.ensureLoaded();
+        Identifier tex = CapeManager.selected.isEmpty() ? null : CapeManager.texture(CapeManager.selected);
+        if (tex != null) {
+            ctx.fill(x1 + 6, y1 + 3, x1 + 22, y1 + 27, 0xFF000000);
+            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, tex, x1 + 7, y1 + 4, 1f, 1f, 14, 22, 10, 16, 64, 32);
+        } else {
+            ctx.fill(x1 + 6, y1 + 3, x1 + 22, y1 + 27, 0xFF14161D);
+            ctx.drawTextWithShadow(mc.textRenderer, "x", x1 + 12, y1 + 11, MUTED);
         }
+        ctx.drawTextWithShadow(mc.textRenderer, "Capes", x1 + 30, y1 + 6, hover ? 0xFFFFFFFF : TEXT);
+        String name = CapeManager.selected.isEmpty() ? "None" : CapeManager.name(CapeManager.selected);
+        ctx.drawTextWithShadow(mc.textRenderer, mc.textRenderer.trimToWidth(name, 70), x1 + 30, y1 + 17, MUTED);
+        ctx.drawTextWithShadow(mc.textRenderer, ">", x2 - 12, y1 + 11, hover ? ORANGE : MUTED);
     }
 
     // ---------- drawing ----------
