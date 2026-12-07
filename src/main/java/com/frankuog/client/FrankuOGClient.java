@@ -40,6 +40,7 @@ public class FrankuOGClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load(MODULES);
+        Updater.check();
         FrankuMenu.register();
         ItemScrollerModule.register(MODULES);
         ShulkerTooltipModule.register(MODULES);

@@ -2,6 +2,7 @@ package com.frankuog.client.gui;
 
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
+import com.frankuog.client.Updater;
 import com.frankuog.client.module.Category;
 import com.frankuog.client.module.Module;
 import com.frankuog.client.setting.BooleanSetting;
@@ -34,6 +35,7 @@ public class ClickGuiScreen extends Screen {
     private Module settingsFor;
     private NumberSetting dragging;
     private int cols, gridX, gridY, gridW, gridH;
+    private ButtonWidget updateBtn;
 
     private final Screen parent;
 
@@ -51,7 +53,7 @@ public class ClickGuiScreen extends Screen {
         gridW = cols * CW + (cols - 1) * GAP;
         gridX = (width - gridW) / 2;
         gridY = 56;
-        gridH = height - gridY - 12;
+        gridH = height - gridY - 34;
 
         search = new TextFieldWidget(textRenderer, gridX + gridW - 130, 14, 130, 18, Text.literal("Search"));
         search.setChangedListener(s -> { query = s.toLowerCase(); scroll = 0; });
@@ -59,6 +61,14 @@ public class ClickGuiScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Edit HUD"),
                 b -> client.setScreen(new HudEditorScreen(this)))
                 .dimensions(gridX + gridW - 130 - 74, 14, 70, 18).build());
+
+        updateBtn = addDrawableChild(ButtonWidget.builder(Text.literal("Update"),
+                b -> client.setScreen(new UpdateScreen(this)))
+                .dimensions(gridX + gridW - 130 - 74 - 74, 14, 70, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Check for updates"), b -> {
+            Updater.check();
+            client.setScreen(new UpdateScreen(this));
+        }).dimensions(gridX, height - 24, 110, 16).build());
     }
 
     // ---------- layout helpers ----------
@@ -115,7 +125,13 @@ public class ClickGuiScreen extends Screen {
     // ---------- rendering ----------
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        updateBtn.visible = Updater.updateAvailable();
         super.render(ctx, mouseX, mouseY, delta);
+        ctx.drawTextWithShadow(textRenderer, "VERSION  v" + Updater.current(), gridX + 118, height - 21, 0xFF8A8FA0);
+        if (Updater.updateAvailable()) {
+            String u = "Update available: v" + Updater.latest;
+            ctx.drawTextWithShadow(textRenderer, u, gridX + gridW - textRenderer.getWidth(u), height - 21, 0xFF55FF55);
+        }
 
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, FrankuOGClient.LOGO, gridX, 11, 0f, 0f, 22, 22, 64, 64, 64, 64);
         ctx.drawTextWithShadow(textRenderer, "FrankuOG Client", gridX + 28, 18, 0xFFFFA500);

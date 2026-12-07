@@ -2,6 +2,7 @@ package com.frankuog.client.gui;
 
 import com.frankuog.client.Config;
 import com.frankuog.client.FrankuOGClient;
+import com.frankuog.client.Updater;
 import com.frankuog.client.cape.CapeManager;
 import com.frankuog.client.cape.CustomCapes;
 import com.frankuog.client.module.MenuModule;
@@ -43,6 +44,11 @@ public final class FrankuMenu {
             int bottom = 0;
             for (ClickableWidget b : buttons) bottom = Math.max(bottom, b.getY() + b.getHeight());
 
+            if (Updater.updateAvailable()) {
+                buttons.add(ButtonWidget.builder(Text.literal("Update available: v" + Updater.latest),
+                        b -> client.setScreen(new UpdateScreen(screen)))
+                        .dimensions(w - 204, menu.isEnabled() ? 22 : h - 54, 192, 20).build());
+            }
             if (menu.isEnabled()) {
                 buttons.add(ButtonWidget.builder(Text.literal("Modules"),
                         b -> client.setScreen(new ClickGuiScreen(screen)))
@@ -156,7 +162,7 @@ public final class FrankuMenu {
             if (label.isEmpty()) continue;
             int x1 = b.getX(), y1 = b.getY(), x2 = x1 + b.getWidth(), y2 = y1 + b.getHeight();
             boolean hover = b.active && mx >= x1 && mx < x2 && my >= y1 && my < y2;
-            boolean primary = label.equals(back);
+            boolean primary = label.equals(back) || label.startsWith("Update available");
             boolean danger = label.equals(disconnect) || label.equals(saveQuit);
             int accent = danger ? RED : ORANGE;
 
