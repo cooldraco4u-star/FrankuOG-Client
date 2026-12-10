@@ -53,6 +53,10 @@ public class ModuleManager {
         modules.add(new ParticlesModule());
         modules.add(new CritColorModule());
         modules.add(new FreelookModule());
+        modules.add(new SchematicModule());
+        modules.add(new ToggleSneakModule());
+        modules.add(new LowOverlayModule());
+        modules.add(new TotemCounterModule());
         modules.add(new InfoModules.Fps());
         modules.add(new InfoModules.Coordinates());
         modules.add(new InfoModules.Direction());
